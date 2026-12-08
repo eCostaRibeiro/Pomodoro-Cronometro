@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pomodoro Cronômetro</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="gadget" class="gadget">
+      <!-- Top Drag & Window Controls -->
+      <header class="topbar">
+        <div class="status-pill" id="statusPill">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="statusText">PRONTO</span>
+        </div>
+
+        <div class="window-actions">
+          <button class="icon-btn" id="pinBtn" title="Sempre no topo" aria-label="Sempre no topo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 17v5" />
+              <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />
+            </svg>
+          </button>
+          <button class="icon-btn" id="compactBtn" title="Modo compacto" aria-label="Modo compacto">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="4 14 10 14 10 20" />
+              <polyline points="20 10 14 10 14 4" />
+              <line x1="14" y1="10" x2="21" y2="3" />
+              <line x1="3" y1="21" x2="10" y2="14" />
+            </svg>
+          </button>
+          <button class="icon-btn" id="settingsBtn" title="Ajustes" aria-label="Ajustes">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+          </button>
+          <button class="icon-btn" id="hideBtn" title="Recolher para bandeja" aria-label="Ocultar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+              <line x1="6" y1="12" x2="18" y2="12" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Chronometer View -->
+      <main class="main-view" id="mainView">
+        <div class="dial-wrap">
+          <svg class="dial-svg" viewBox="0 0 180 180">
+            <g id="dialTicks"></g>
+            <circle class="dial-track" cx="90" cy="90" r="68" />
+            <circle class="dial-min-arc" id="ringMinArc" cx="90" cy="90" r="68" />
+            <circle class="dial-progress" id="ringProgress" cx="90" cy="90" r="68" />
+          </svg>
+
+          <div class="dial-center">
+            <div class="time-display" id="timeDisplay">25:00</div>
+            <div class="dial-sub" id="dialSub">descanso · 10m</div>
+          </div>
+        </div>
+
+        <!-- Single Time Input + Auto-Calculated Break -->
+        <section class="time-setup" id="timeSetup">
+          <div class="duration-control">
+            <button type="button" class="step-btn" id="decMinBtn" title="-5 minutos">−</button>
+            <label class="duration-field" title="Tempo de foco em minutos">
+              <input
+                type="number"
+                id="focusMinutesInput"
+                class="focus-minutes-input"
+                value="25"
+                min="1"
+                max="240"
+              />
+              <span class="unit-label">min</span>
+            </label>
+            <button type="button" class="step-btn" id="incMinBtn" title="+5 minutos">+</button>
+          </div>
+
+          <div class="auto-break-meta" id="autoBreakMeta">
+            <div class="window-bar">
+              <div class="window-bar-fill" id="windowGateFill"></div>
+            </div>
+            <span class="window-meta-text" id="windowGateText">Janela mín. 15m · Descanso 10m</span>
+          </div>
+        </section>
+
+        <!-- Tactile Stopwatch Controls -->
+        <div class="controls-row">
+          <button class="btn-icon-soft" id="resetBtn" title="Zerar cronômetro" aria-label="Reiniciar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+          </button>
+
+          <button class="btn-primary" id="playPauseBtn">
+            <span class="btn-play-icon" id="playPauseIcon"></span>
+            <span id="playPauseText">Iniciar</span>
+          </button>
+
+          <button class="btn-break" id="breakBtn" title="Iniciar descanso">
+            <span id="breakBtnText">Pausa</span>
+          </button>
+        </div>
+      </main>
+
+      <!-- Compact View -->
+      <main class="compact-view" id="compactView">
+        <div class="compact-left">
+          <svg class="compact-ring" viewBox="0 0 64 64">
+            <circle class="compact-track" cx="32" cy="32" r="27" />
+            <circle class="compact-progress" id="compactRingProgress" cx="32" cy="32" r="27" />
+          </svg>
+          <span class="compact-time" id="compactTimeDisplay">25:00</span>
+        </div>
+
+        <div class="compact-info">
+          <div class="compact-mode" id="compactModeLabel">Foco · 25m</div>
+          <div class="compact-meta" id="compactGateText">Descanso: 10m</div>
+        </div>
+
+        <div class="compact-actions">
+          <button class="compact-play" id="compactPlayBtn" title="Iniciar / Pausar"></button>
+          <button class="compact-break" id="compactBreakBtn" title="Descanso">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8h1a4 4 0 0 1 0 8h-1" />
+              <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z" />
+              <line x1="6" y1="1" x2="6" y2="4" />
+              <line x1="10" y1="1" x2="10" y2="4" />
+              <line x1="14" y1="1" x2="14" y2="4" />
+            </svg>
+          </button>
+        </div>
+      </main>
+
+      <!-- Settings Overlay -->
+      <aside class="settings-panel" id="settingsPanel" aria-hidden="true">
+        <div class="settings-header">
+          <span>Ajustes</span>
+          <button class="icon-btn" id="closeSettingsBtn" title="Voltar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="settings-body">
+          <div class="setting-group">
+            <div class="setting-row">
+              <div>
+                <div class="setting-title">Janela mínima p/ descanso</div>
+                <div class="setting-sub">Foco contínuo antes da pausa</div>
+              </div>
+              <span class="setting-badge" id="minFocusValue">15m</span>
+            </div>
+            <input type="range" id="minFocusRange" min="5" max="60" step="1" value="15" />
+          </div>
+
+          <div class="setting-group">
+            <div class="setting-row">
+              <div>
+                <div class="setting-title">Duração do descanso</div>
+                <div class="setting-sub">Inicia automaticamente ao concluir</div>
+              </div>
+              <span class="setting-badge" id="breakValue">10m</span>
+            </div>
+            <input type="range" id="breakRange" min="1" max="30" step="1" value="10" />
+          </div>
+
+          <div class="setting-group">
+            <div class="setting-row">
+              <div class="setting-title">Som amadeirado</div>
+              <label class="switch">
+                <input type="checkbox" id="soundEnabledCheck" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="sound-profiles" id="soundProfiles">
+              <button type="button" class="tone-pill active" data-tone="marimba">Marimba</button>
+              <button type="button" class="tone-pill" data-tone="woodblock">Madeira</button>
+              <button type="button" class="tone-pill" data-tone="bamboo">Bambu</button>
+            </div>
+
+            <div class="volume-row">
+              <span class="setting-sub">Volume</span>
+              <input type="range" id="volumeRange" min="0.1" max="1" step="0.05" value="0.55" />
+              <button type="button" class="btn-test-sound" id="testSoundBtn">Testar</button>
+            </div>
+
+            <div class="setting-row compact-row">
+              <span class="setting-sub">Toque suave na janela mínima</span>
+              <label class="switch">
+                <input type="checkbox" id="notifyMinCheck" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="settings-footer">
+            <button type="button" class="btn-quit" id="quitAppBtn">Encerrar gadget</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <script src="audio.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
