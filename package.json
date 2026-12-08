@@ -1,0 +1,46 @@
+{
+  "name": "pomodoro-gadget",
+  "version": "0.1.0",
+  "description": "Minimalist Windows 11 Pomodoro desktop gadget with configurable minimum focus window and soft woody chimes",
+  "author": "Daisy Reborn",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win"
+  },
+  "build": {
+    "appId": "com.daisyreborn.pomodoro",
+    "productName": "Pomodoro Cronômetro",
+    "electronDist": "node_modules/electron/dist",
+    "directories": {
+      "output": "dist-build"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Pomodoro Cronômetro"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  }
+}
